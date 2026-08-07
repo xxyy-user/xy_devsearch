@@ -1,0 +1,70 @@
+{% extends 'main.html' %} {% block content %}
+
+<!-- Main Section -->
+<main class="singleProject my-md">
+  <div class="container">
+    <div class="layout">
+      <!-- 左栏:工具/标签 + 源码链接 -->
+      <div class="column column--1of3">
+        <h3 class="singleProject__subtitle">Tools & Stacks</h3>
+        <div class="singleProject__toolStack">
+          {% for tag in project.tags.all %}
+          <!-- B: 遍历这个项目的标签 -->
+          <span class="tag tag--pill tag--sub tag--lg">
+            <small>{{ tag }}</small>
+            <!-- B: 标签名 -->
+          </span>
+          {% endfor %}
+        </div>
+
+        {% if project.source_link %}
+        <!-- B: 有源码链接才显示 -->
+        <a
+          class="singleProject__liveLink"
+          href="{{ project.source_link }}"
+          target="_blank"
+        >
+          <i class="im im-external-link"></i>Source Code
+        </a>
+        {% endif %} {% if project.demo_link %}
+        <!-- B: 有 demo 链接才显示 -->
+        <a
+          class="singleProject__liveLink"
+          href="{{ project.demo_link }}"
+          target="_blank"
+        >
+          <i class="im im-external-link"></i>Demo
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- 右栏:预览图 + 标题 + 描述 + 反馈 -->
+      <div class="column column--2of3">
+        <img
+          class="singleProject__preview"
+          src="{{ project.featured_image.url }}"
+          alt="project thumbnail"
+        />
+        <!-- B: 封面图 -->
+        <h2 class="singleProject__title">{{ project.title }}</h2>
+        <!-- B: 标题 -->
+        <h3 class="singleProject__subtitle">About the Project</h3>
+        <div class="singleProject__info">
+          {{ project.description }}
+          <!-- B: 描述 -->
+        </div>
+
+        <div class="comments">
+          <h3 class="singleProject__subtitle">Feedback</h3>
+          <h5 class="project--rating">
+            {{ project.vote_ratio }}% Positive Feedback 
+            ({{ project.vote_total }} Vote{{ project.vote_total|pluralize }})
+            <!-- B: 投票 -->
+          </h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+{% endblock content %}
