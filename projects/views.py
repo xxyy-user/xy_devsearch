@@ -16,42 +16,48 @@ def project(request, pk):
     return render(request, 'projects/single-project.html', context)
 
 
-@login_required(login_url='login')
+@login_required(login_url="login")
 def createProject(request):
+    profile = request.user.profile          # 从 session 拿当前用户的 profile,不信任何前端输入
     form = ProjectForm()
 
     if request.method == 'POST':
-        form =  ProjectForm(request.POST, request.FILES)
+        form = ProjectForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
-            return redirect('projects')
-        
+            project = form.save(commit=False)   # 第一拍:装配对象,悬在内存,不落库
+            project.owner = profile             # 第二拍:补上表单收不到的字段
+            project.save()                      # 第三拍:真正写库
+
+            return redirect('account')          # 建议改成 account,让用户看到自己的新项目
+
     context = {'form': form}
-    return render(request, 'projects/project_form.html', context)
+    return render(request, "projects/project_form.html", context)
 
 
-@login_required(login_url='login')
+@login_required(login_url="login")
 def updateProject(request, pk):
-    project = Project.objects.get(id=pk)
-    form = ProjectForm(instance=project)
+    profile = request.user.profile              # 当前登录用户(来自 session,不可伪造)
+    project = profile.project_set.get(id=pk)    # ← 关键改动:只在"我的项目"里找,找不到就抛错
+    form = ProjectForm(instance=project)        # 上一讲的 instance=:GET 预填
 
     if request.method == 'POST':
-        form =  ProjectForm(request.POST, request.FILES, instance=project)
+        form = ProjectForm(request.POST, request.FILES, instance=project)   # instance=:UPDATE 而非 INSERT
         if form.is_valid():
             form.save()
-            return redirect('projects')
-        
+            return redirect('account')
+
     context = {'form': form}
-    return render(request, 'projects/project_form.html', context)
+    return render(request, "projects/project_form.html", context)
 
 
-@login_required(login_url='login')
+@login_required(login_url="login")
 def deleteProject(request, pk):
-    project = Project.objects.get(id=pk)
-
+    profile = request.user.profile
+    project = profile.project_set.get(id=pk)    # ← 同款改动
+    
     if request.method == 'POST':
         project.delete()
-        return redirect('projects')
-        
+        return redirect('account')
+    
     context = {'object': project}
     return render(request, 'projects/delete_template.html', context)

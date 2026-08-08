@@ -1,0 +1,33 @@
+{% extends 'main.html' %}
+
+{% block content %}
+
+<!-- Main Section -->
+<main class="formPage my-xl">
+  <div class="content-box">
+    <div class="formWrapper">
+      <!-- 返回按钮:回自己的账户页 -->
+      <a class="backButton" href="{% url 'account' %}">
+        <i class="im im-angle-left"></i>
+      </a>
+      <br />
+
+      <!-- 表单外壳:method / action / enctype 三件套原样保留 -->
+      <form class="form" method="POST" action="{% url 'edit-account' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- 循环渲染:每个字段包一层 form__field div,取代 as_p -->
+        {% for field in form %}
+        <div class="form__field">
+          <label for="formInput#text">{{ field.label }}</label>
+          {{ field }}
+        </div>
+        {% endfor %}
+
+        <input class="btn btn--sub btn--lg my-md" type="submit" value="Submit" />
+      </form>
+    </div>
+  </div>
+</main>
+
+{% endblock content %}

@@ -3,7 +3,7 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.models import User
 from .models import Profile
 from django.contrib import messages
-from .forms import CustomUserCreationForm
+from .forms import CustomUserCreationForm, ProfileForm
 from django.contrib.auth.decorators import login_required
 
 
@@ -55,7 +55,7 @@ def registerUser(request):
             messages.success(request, 'User account was created!')
 
             login(request, user)
-            return redirect('profiles')
+            return redirect('edit-account')
 
         else:
             messages.error(request, 'An error has occurred during registration')
@@ -89,3 +89,22 @@ def userAccount(request):
 
     context = {'profile': profile, 'skills': skills, 'projects': projects}
     return render(request, 'users/account.html', context)
+
+
+@login_required(login_url='login')
+def editAccount(request):
+    profile = request.user.profile          # 当前登录用户的 profile —— 服务端自己取,不信前端
+    form = ProfileForm(instance=profile)    # GET:未绑定 + instance → 字段被现有数据预填
+
+    if request.method == 'POST':
+        form = ProfileForm(
+            request.POST,                   # 文本字段数据
+            request.FILES,                  # 文件字段数据(注意复数 S)
+            instance=profile                # 关键:指定"更新这一条",而不是新建
+        )
+        if form.is_valid():
+            form.save()                     # 落库 → 触发 post_save(Profile) → updateUser 同步到 User
+            return redirect('account')      # PRG:成功后重定向,不 render
+
+    context = {'form': form}
+    return render(request, 'users/profile_form.html', context)
