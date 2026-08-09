@@ -28,7 +28,7 @@ def createProject(request):
             project.owner = profile             # 第二拍:补上表单收不到的字段
             project.save()                      # 第三拍:真正写库
 
-            return redirect('account')          # 建议改成 account,让用户看到自己的新项目
+            return redirect('account')
 
     context = {'form': form}
     return render(request, "projects/project_form.html", context)
@@ -60,4 +60,4 @@ def deleteProject(request, pk):
         return redirect('account')
     
     context = {'object': project}
-    return render(request, 'projects/delete_template.html', context)
+    return render(request, 'delete_template.html', context)

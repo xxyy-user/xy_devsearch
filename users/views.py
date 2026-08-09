@@ -3,7 +3,7 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.models import User
 from .models import Profile
 from django.contrib import messages
-from .forms import CustomUserCreationForm, ProfileForm
+from .forms import CustomUserCreationForm, ProfileForm, SkillForm
 from django.contrib.auth.decorators import login_required
 
 
@@ -108,3 +108,52 @@ def editAccount(request):
 
     context = {'form': form}
     return render(request, 'users/profile_form.html', context)
+
+
+@login_required(login_url='login')
+def createSkill(request):
+    profile = request.user.profile
+    form = SkillForm()
+
+    if request.method == 'POST':
+        form = SkillForm(request.POST)
+        if form.is_valid():
+            skill = form.save(commit=False)      # 三拍:装配
+            skill.owner = profile                # 三拍:服务端补 owner
+            skill.save()                         # 三拍:落库
+            messages.success(request, 'Skill was added successfully!')
+            return redirect('account')
+
+    context = {'form': form}
+    return render(request, 'users/skill_form.html', context)
+
+
+@login_required(login_url='login')
+def updateSkill(request, pk):
+    profile = request.user.profile
+    skill = profile.skill_set.get(id=pk)         # scoping:只在自己的 skill 里找
+    form = SkillForm(instance=skill)             # GET:预填
+
+    if request.method == 'POST':
+        form = SkillForm(request.POST, instance=skill)   # POST:UPDATE 而非 INSERT
+        if form.is_valid():
+            form.save()                          # owner 已存在,不需要 commit=False
+            messages.success(request, 'Skill was updated successfully!')
+            return redirect('account')
+
+    context = {'form': form}
+    return render(request, 'users/skill_form.html', context)
+
+
+@login_required(login_url='login')
+def deleteSkill(request, pk):
+    profile = request.user.profile
+    skill = profile.skill_set.get(id=pk)         # 同款 scoping
+
+    if request.method == 'POST':
+        skill.delete()
+        messages.success(request, 'Skill was deleted successfully!')
+        return redirect('account')
+
+    context = {'object': skill}                  # key 必须叫 object —— 模板是通用的
+    return render(request, 'delete_template.html', context)

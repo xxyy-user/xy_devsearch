@@ -1,0 +1,21 @@
+{% extends 'main.html' %}
+
+{% block content %}
+
+<main class="formPage my-xl">
+  <div class="content-box">
+    <div class="formWrapper">
+      <form class="form" method="POST" action="">
+        {% csrf_token %}
+
+        <!-- object 是通用变量名,project 和 skill 都塞进这个 key -->
+        <p>Are you sure you want to delete "{{ object }}"?</p>
+
+        <a class="btn btn--sub btn--lg" href="{{ request.GET.next }}">Go Back</a>
+        <input class="btn btn--sub btn--lg" type="submit" value="Confirm" />
+      </form>
+    </div>
+  </div>
+</main>
+
+{% endblock content %}
