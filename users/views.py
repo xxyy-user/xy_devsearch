@@ -5,6 +5,7 @@ from .models import Profile
 from django.contrib import messages
 from .forms import CustomUserCreationForm, ProfileForm, SkillForm
 from django.contrib.auth.decorators import login_required
+from .utils import searchProfiles
 
 
 # Create your views here.
@@ -65,9 +66,10 @@ def registerUser(request):
 
 
 def profiles(request):
-    profiles = Profile.objects.all()
-    context = {"profiles": profiles}
-    return render(request, "users/profiles.html", context)
+    profiles, search_query = searchProfiles(request)
+
+    context = {'profiles': profiles, 'search_query': search_query}
+    return render(request, 'users/profiles.html', context)
 
 
 def userProfile(request, pk):
