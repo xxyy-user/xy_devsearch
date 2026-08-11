@@ -9,30 +9,20 @@
         <h3 class="singleProject__subtitle">Tools & Stacks</h3>
         <div class="singleProject__toolStack">
           {% for tag in project.tags.all %}
-          <!-- B: 遍历这个项目的标签 -->
           <span class="tag tag--pill tag--sub tag--lg">
             <small>{{ tag }}</small>
-            <!-- B: 标签名 -->
           </span>
           {% endfor %}
         </div>
 
         {% if project.source_link %}
-        <!-- B: 有源码链接才显示 -->
-        <a
-          class="singleProject__liveLink"
-          href="{{ project.source_link }}"
-          target="_blank"
-        >
+        <a class="singleProject__liveLink" href="{{ project.source_link }}" target="_blank">
           <i class="im im-external-link"></i>Source Code
         </a>
-        {% endif %} {% if project.demo_link %}
-        <!-- B: 有 demo 链接才显示 -->
-        <a
-          class="singleProject__liveLink"
-          href="{{ project.demo_link }}"
-          target="_blank"
-        >
+        {% endif %}
+
+        {% if project.demo_link %}
+        <a class="singleProject__liveLink" href="{{ project.demo_link }}" target="_blank">
           <i class="im im-external-link"></i>Demo
         </a>
         {% endif %}
@@ -45,13 +35,13 @@
           src="{{ project.featured_image.url }}"
           alt="project thumbnail"
         />
-        <!-- B: 封面图 -->
+        <a href="{% url 'user-profile' project.owner.id %}" class="singleProject__developer">
+          {{ project.owner.name }}
+        </a>
         <h2 class="singleProject__title">{{ project.title }}</h2>
-        <!-- B: 标题 -->
         <h3 class="singleProject__subtitle">About the Project</h3>
         <div class="singleProject__info">
           {{ project.description }}
-          <!-- B: 描述 -->
         </div>
 
         <div class="comments">
@@ -59,8 +49,54 @@
           <h5 class="project--rating">
             {{ project.vote_ratio }}% Positive Feedback 
             ({{ project.vote_total }} Vote{{ project.vote_total|pluralize }})
-            <!-- B: 投票 -->
           </h5>
+
+          <!-- 四路条件:已评价 / 是作者 / 已登录 / 未登录 -->
+          {% if request.user.profile.id in project.reviewers %}
+          <p>You have already submitted your review for this project</p>
+
+          {% elif request.user.profile == project.owner %}
+          <p>You cannot review your own work</p>
+
+          {% elif request.user.is_authenticated %}
+          <!-- 评价表单 -->
+          <form class="form" action="{% url 'project' project.id %}" method="POST">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form__field">
+              <label for="formInput#textarea">{{ field.label }}</label>
+              {{ field }}
+            </div>
+            {% endfor %}
+
+            <input class="btn btn--sub btn--lg" type="submit" value="Add Review" />
+          </form>
+
+          {% else %}
+          <a href="{% url 'login' %}?next={{ request.path }}">
+            Please login to leave a review
+          </a>
+          {% endif %}
+
+          <!-- 评价列表 -->
+          <div class="commentList">
+            {% for review in project.review_set.all %}
+              {% if review.body %}
+              <div class="comment">
+                <a href="{% url 'user-profile' review.owner.id %}">
+                  <img class="avatar avatar--md" src="{{ review.owner.profile_image.url }}" alt="user" />
+                </a>
+                <div class="comment__details">
+                  <a href="{% url 'user-profile' review.owner.id %}" class="comment__author">
+                    {{ review.owner.name }}
+                  </a>
+                  <p class="comment__info">{{ review.body|linebreaksbr }}</p>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
         </div>
       </div>
     </div>

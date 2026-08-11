@@ -1,14 +1,15 @@
 from django.shortcuts import render, redirect
 from .models import Project
-from .forms import ProjectForm
+from .forms import ProjectForm, ReviewForm
 from django.contrib.auth.decorators import login_required
 from .utils import searchProjects, paginateProjects
+from django.contrib import messages
 
 
 # Create your views here.
 def projects(request):
     projects, search_query = searchProjects(request)
-    custom_range, projects = paginateProjects(request, projects, 3)
+    custom_range, projects = paginateProjects(request, projects, 6)
 
     context = {
         'projects': projects,
@@ -18,8 +19,23 @@ def projects(request):
     return render(request, 'projects/projects.html', context)
 
 def project(request, pk):
-    project_obj = Project.objects.get(id=pk)
-    context = {'project': project_obj}
+    projectObj = Project.objects.get(id=pk)
+    form = ReviewForm()
+
+    if request.method == 'POST':
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)       # 三拍第一步
+            review.project = projectObj            # 补表单收不到的字段
+            review.owner = request.user.profile
+            review.save()                          # 落库
+
+            projectObj.getVoteCount            # 触发计算并更新(property 不加括号)
+
+            messages.success(request, 'Your review was successfully submitted!')
+            return redirect('project', pk=projectObj.id)
+
+    context = {'project': projectObj, 'form': form}
     return render(request, 'projects/single-project.html', context)
 
 
