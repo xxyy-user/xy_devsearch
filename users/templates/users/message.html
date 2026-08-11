@@ -1,0 +1,24 @@
+{% extends 'main.html' %}
+
+{% block content %}
+
+<main class="singleMessage my-xl">
+  <div class="content-box">
+    <div class="messageBox">
+      <a class="backButton" href="{% url 'inbox' %}">
+        <i class="im im-angle-left"></i>
+      </a>
+
+      <div class="message__wrapper">
+        <h3 class="singleMessage__title">{{ message.subject }}</h3>
+        <small class="singleMessage__date">{{ message.created }}</small>
+        <p class="singleMessage__author">From: {{ message.name }}</p>
+        <div class="singleMessage__body">
+          {{ message.body|linebreaksbr }}
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+{% endblock content %}
