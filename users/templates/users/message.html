@@ -2,20 +2,23 @@
 
 {% block content %}
 
-<main class="singleMessage my-xl">
+<!-- Main Section -->
+<main class="messagePage my-xl">
   <div class="content-box">
-    <div class="messageBox">
-      <a class="backButton" href="{% url 'inbox' %}">
-        <i class="im im-angle-left"></i>
-      </a>
+    <div class="message">
+      <a class="backButton" href="{% url 'inbox' %}"><i class="im im-angle-left"></i></a>
+      <h2 class="message__subject">{{ message.subject }}</h2>
 
-      <div class="message__wrapper">
-        <h3 class="singleMessage__title">{{ message.subject }}</h3>
-        <small class="singleMessage__date">{{ message.created }}</small>
-        <p class="singleMessage__author">From: {{ message.name }}</p>
-        <div class="singleMessage__body">
-          {{ message.body|linebreaksbr }}
-        </div>
+      <!-- B: 有 sender 才做链接;匿名消息只显示名字,避免 NoReverseMatch -->
+      {% if message.sender %}
+      <a href="{% url 'user-profile' message.sender.id %}" class="message__author">{{ message.name }}</a>
+      {% else %}
+      <p class="message__author">{{ message.name }}</p>
+      {% endif %}
+
+      <p class="message__date">{{ message.created }}</p>
+      <div class="message__body">
+        {{ message.body|linebreaksbr }}
       </div>
     </div>
   </div>

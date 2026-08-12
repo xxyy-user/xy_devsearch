@@ -2,33 +2,26 @@
 
 {% block content %}
 
-<main class="inbox my-md">
+<!-- Main Section -->
+<main class="inbox my-xl">
   <div class="content-box">
-    <div class="messages">
-      <div class="messages__header">
-        <h3>Inbox</h3>
-        <h5>{{ unreadCount }} New Messages</h5>
-      </div>
-
-      <ul class="messages__list">
-        {% for message in messageRequests %}
-        <!-- B: 未读加 unread 类(加粗) -->
-        {% if message.is_read == False %}
-        <li class="messages__message message--unread">
-        {% else %}
-        <li class="messages__message">
-        {% endif %}
-          <a href="{% url 'message' message.id %}">
-            <div class="message__details">
-              <h5>{{ message.name }}</h5>
-              <p>{{ message.subject }}</p>
-              <small class="message__date">{{ message.created }}</small>
-            </div>
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
+    <h3 class="inbox__title">New Messages(<span>{{ unreadCount }}</span>)</h3>
+    <ul class="messages">
+      {% for message in messageRequests %}
+      <!-- B: 未读加 message--unread 类(加粗显示) -->
+      {% if message.is_read == False %}
+      <li class="message message--unread">
+      {% else %}
+      <li class="message">
+      {% endif %}
+        <a href="{% url 'message' message.id %}">
+          <span class="message__author">{{ message.name }}</span>
+          <span class="message__subject">{{ message.subject }}</span>
+          <span class="message__date">{{ message.created }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
   </div>
 </main>
 
