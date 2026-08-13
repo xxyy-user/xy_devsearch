@@ -1,7 +1,11 @@
 from django.http import JsonResponse
 from projects.models import Project
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .serializers import ProjectSerializer
 
 
+@api_view(['GET'])
 def getRoutes(request):
     routes = [
         {'GET': '/api/projects'},
@@ -10,24 +14,18 @@ def getRoutes(request):
         {'POST': '/api/users/token'},
         {'POST': '/api/users/token/refresh'},
     ]
-    return JsonResponse(routes, safe=False)
+    return Response(routes)
 
 
+@api_view(['GET'])
 def getProjects(request):
-    projects = Project.objects.all()      # 查出所有项目(Python 对象)
+    projects = Project.objects.all()                          # 查出对象
+    serializer = ProjectSerializer(projects, many=True)        # 交给序列化器
+    return Response(serializer.data)                           # 取出转好的数据
 
-    data = []
-    for project in projects:              # 手动转成字典
-        data.append({
-            'id': str(project.id),        # UUID → 字符串
-            'title': project.title,
-            'description': project.description,
-            'vote_ratio': project.vote_ratio,
-            'vote_total': project.vote_total,
-            'owner': {
-                'id': str(project.owner.id),
-                'name': project.owner.name,
-            } if project.owner else None,
-        })
 
-    return JsonResponse(data, safe=False)
+@api_view(['GET'])
+def getProject(request, pk):
+    project = Project.objects.get(id=pk)
+    serializer = ProjectSerializer(project, many=False)     # 单个 → many=False
+    return Response(serializer.data)
