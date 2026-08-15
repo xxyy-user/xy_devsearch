@@ -1,4 +1,4 @@
-from projects.models import Project
+from projects.models import Project, Review
 from rest_framework.response import Response
 from .serializers import ProjectSerializer, MyTokenObtainPairSerializer
 from rest_framework.decorators import api_view, permission_classes
@@ -36,3 +36,24 @@ def getProject(request, pk):
 
 class MyTokenObtainPairView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def projectVote(request, pk):
+    project = Project.objects.get(id=pk)
+    user = request.user.profile
+    data = request.data                          # 请求体里的 JSON
+
+    review, created = Review.objects.get_or_create(
+        owner=user,
+        project=project,
+    )
+
+    review.value = data['value']
+    review.save()
+
+    project.getVoteCount                          # 重算票数
+
+    serializer = ProjectSerializer(project, many=False)
+    return Response(serializer.data)
