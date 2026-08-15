@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from projects.models import Project, Tag, Review
 from users.models import Profile
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -34,3 +36,14 @@ class ProjectSerializer(serializers.ModelSerializer):
         reviews = obj.review_set.all()
         serializer = ReviewSerializer(reviews, many=True)
         return serializer.data
+
+
+class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+
+        token['username'] = user.username
+        token['email'] = user.email
+
+        return token
