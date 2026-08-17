@@ -96,13 +96,25 @@ WSGI_APPLICATION = 'devsearch.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+# # 旧的 SQLite 配置注释掉留档（跟讲师一致，方便随时切回去对比）
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
+#     }
+# }
+
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',  # 换 backend → 生成 Postgres 方言 SQL
+        'NAME': 'devsearch',                        # 服务器上的库名（不再是文件路径！）
+        'USER': 'yun_xin',                          # ⚠️ macOS 是你的系统用户名，不是 postgres
+        'PASSWORD': '',                             # ⚠️ macOS 本地无密码，留空
+        'HOST': 'localhost',                        # 数据库在哪台机器
+        'PORT': '5432',                             # 那台机器上的哪个端口
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
