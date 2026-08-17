@@ -8,3 +8,4 @@ static/images/*.png
 static/images/*.jpg
 .vscode/
 .env
+staticfiles/
