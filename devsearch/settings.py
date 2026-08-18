@@ -187,7 +187,7 @@ STORAGES = {
 }
 
 # ── 媒体文件（用户上传的图片）─────────────────────────
-MEDIA_URL = '/images/'
+MEDIA_URL = ''
 MEDIA_ROOT = BASE_DIR / 'static/images'
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
