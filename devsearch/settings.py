@@ -173,6 +173,9 @@ STATICFILES_DIRS = [
 # collectstatic 把所有静态文件汇总到这里，WhiteNoise 从这里发
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# WhiteNoise 额外把这个目录当根路径发出去，让 /images/xxx 能命中
+WHITENOISE_ROOT = BASE_DIR / 'static' / 'images'
+
 # WhiteNoise 的存储后端：压缩 + 给文件名加哈希（利于浏览器长期缓存）
 STORAGES = {
     'default': {
