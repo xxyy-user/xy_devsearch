@@ -3,9 +3,8 @@ __pycache__/
 *.pyc
 db.sqlite3
 .DS_Store
+staticfiles/
 static/images/profiles/
-static/images/*.png
-static/images/*.jpg
 .vscode/
 .env
 staticfiles/
